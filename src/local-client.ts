@@ -14,3 +14,10 @@ export const api = {
   put: unavailable,
   post: unavailable,
 };
+
+// Push reminders require the hosted AppDeploy runtime.
+export const notifications = {
+  subscribe: unavailable,
+  unsubscribe: async () => {},
+  onMessage: (_callback: () => void) => () => {},
+};
