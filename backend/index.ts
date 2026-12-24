@@ -1,4 +1,6 @@
 import { db, storage, router, json, error, requireAuth } from '@appdeploy/sdk';
+import { assistantRoutes, runPlannerReminderJob } from './planner-assistant';
+export const plannerReminderJob = runPlannerReminderJob;
 
 type JsonRecord = Record<string, unknown>;
 type PlannerRecord = {
@@ -43,13 +45,14 @@ function collectImagePaths(
 }
 
 export const handler = router({
+  ...assistantRoutes,
   'GET /api/_healthcheck': [async () => json({ message: 'Success' })],
 
   'GET /api/planner': [
     requireAuth(),
     async ctx => {
       const userId = ctx.user!.userId;
-      const [record] = await db.get<PlannerRecord>('planner_state', [userId]);
+      const [record] = await db.get<PlannerRecord>('planner_state', [userId], { consistent: true });
       if (!record) return json({ exists: false });
       const prefix = ownerPrefix(userId);
       const paths = collectImagePaths(record.days || {}, record.movementRepeat, prefix);
@@ -98,13 +101,22 @@ export const handler = router({
       const size = new TextEncoder().encode(JSON.stringify(record)).byteLength;
       if (size > 245 * 1024)
         return error('Planner data is too large to sync.', 413);
-      const [saved] = await db.update('planner_state', [
-        {
-          id: ctx.user!.userId,
-          record,
-        },
-      ]);
-      if (!saved) return error('Planner changes could not be saved.', 503);
+      const id = ctx.user!.userId;
+      const [previous] = await db.get<PlannerRecord>('planner_state', [id], { consistent: true });
+      if (previous && ctx.body.expectedUpdatedAt !== previous.updatedAt)
+        return error('Your cloud planner changed. Export a backup and reload before saving.', 409);
+      record.updatedAt = new Date(Math.max(Date.now(), (Date.parse(previous?.updatedAt || '') || 0) + 1)).toISOString();
+      try {
+        if (previous) {
+          const [saved] = await db.tx.update('planner_state', [{
+            id, if: { updatedAt: previous.updatedAt }, record,
+          }], { patch: true });
+          if (!saved) return error('Your cloud planner changed. Reload before saving.', 409);
+        } else {
+          const [created] = await db.tx.add('planner_state', [{ id, ...record }]);
+          if (!created) return error('Your cloud planner changed. Reload before saving.', 409);
+        }
+      } catch { return error('Planner changes could not be saved.', 503); }
       return json({ saved: true, updatedAt: record.updatedAt });
     },
   ],
