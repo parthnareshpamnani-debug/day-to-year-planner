@@ -1,0 +1,95 @@
+[
+  {
+    "name": "Sign in and sync planner data across devices",
+    "sanity": true,
+    "viewport": "mobile",
+    "covers": [
+      "AppDeploy account sign-in",
+      "cross-device planner cloud load and save",
+      "responsive mobile navigation"
+    ],
+    "description": "Use the account sign-in and confirm the planner loads and saves through the shared cloud account.",
+    "steps": [
+      "Open the planner on a mobile viewport",
+      "Tap Sign in and finish the available account flow",
+      "Add a calendar item and reopen the planner"
+    ],
+    "expected": "The signed-in account shows the synced state and the saved item is available after reopening."
+  },
+  {
+    "name": "Plan a day and switch calendar views",
+    "viewport": "desktop",
+    "covers": [
+      "day planner create and complete actions",
+      "week month and year calendar views",
+      "hydration and skincare",
+      "dark mode bulb transition"
+    ],
+    "description": "Add a daily item, use wellness controls, and move through calendar and theme controls.",
+    "steps": [
+      "Add a task to the selected day and mark it complete",
+      "Log a glass of water and add a skincare step",
+      "Switch to week, month, and year views and toggle dark mode"
+    ],
+    "expected": "Calendar counts and wellness progress update, navigation remains usable, and the dark theme transition completes."
+  },
+  {
+    "name": "Repeat a shuffled movement week and sync photos",
+    "viewport": "mobile",
+    "covers": [
+      "weekly workout scheduling",
+      "drag or move-menu rescheduling",
+      "exercise image upload and cloud storage",
+      "main calendar workout sync",
+      "weekly movement repetition",
+      "independent weekly adjustments"
+    ],
+    "description": "Shuffle a movement week, carry its layout forward, and adjust a future week independently.",
+    "steps": [
+      "Open Movement and add two exercises, including a photo",
+      "Use Mix it up and confirm weekly repeat is on",
+      "Open the next week and move one exercise to another weekday",
+      "Open the matching days in the main planner"
+    ],
+    "expected": "The shuffled layout appears in the next week with photos, and moving an exercise changes only that week and its calendar entries."
+  },
+  {
+    "name": "Create, edit, and schedule study trees",
+    "viewport": "desktop",
+    "covers": [
+      "AI study tree topics and subtopics",
+      "study progress",
+      "study sessions synced with planner",
+      "study session weekday movement",
+      "multiple study trees",
+      "branch editing and reorganization",
+      "root editing"
+    ],
+    "description": "Create a learning tree, edit its branches, and confirm scheduled sessions reflect renamed topics.",
+    "steps": [
+      "Open Study tree and create a new tree",
+      "Add a branch, edit its name and move it under another branch",
+      "Edit the Artificial intelligence tree name and schedule a branch",
+      "Reopen the matching day in the planner"
+    ],
+    "expected": "Both trees remain available, edits persist, and the scheduled session shows the branch name."
+  },
+  {
+    "name": "Use the planner comfortably on a phone",
+    "viewport": "mobile",
+    "covers": [
+      "mobile responsive layout",
+      "dark mode persistence",
+      "local planner cache and export",
+      "installable PWA manifest and launcher icon",
+      "cached app shell"
+    ],
+    "description": "Check the compact navigation, planner controls, theme setting, and backup flow at a phone viewport.",
+    "steps": [
+      "Open the app at a phone-sized viewport",
+      "Use the browser install option to add the planner to the home screen",
+      "Relaunch it and add a planner item"
+    ],
+    "expected": "The planner opens in its app-style window with its icon, and the cached shell opens while planner data remains available locally."
+  }
+]

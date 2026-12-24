@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ai.appdeploy.v2.day_to_year_planner_iarccx.twa",
+      "sha256_cert_fingerprints": ["59:45:4B:F1:6A:11:D3:00:17:ED:13:1C:78:AE:A1:12:46:F0:14:48:A5:60:07:4B:8D:29:26:B1:55:7B:88:18"]
+    }
+  }
+]
