@@ -1,0 +1,8 @@
+[
+  {
+    "name": "planner-reminders",
+    "cron": "*/5 * * * *",
+    "handler": "plannerReminderJob",
+    "timezone": "UTC"
+  }
+]

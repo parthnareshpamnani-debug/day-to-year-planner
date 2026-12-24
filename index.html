@@ -174,6 +174,34 @@
     :root[data-theme="dark"] .study-tree-chip[aria-pressed="true"],:root[data-theme="dark"] .tree-node.root-node{background:#2b3b2b;border-color:#485d43;color:#d6e6c8}
     @media(max-width:650px){.tree-node{gap:4px;flex-wrap:wrap}.tree-node-copy{min-width:70px}.tree-action{width:29px;height:32px;flex-basis:29px}.tree-node-wrap{padding-left:12px}.tree-node-wrap:before,.tree-node-wrap:after{left:3px}.tree-node-wrap:after{width:9px}.tree-children{margin-left:4px;padding-left:5px}}
   </style>
+  <style>
+    .assistant-trigger { border:1px solid var(--line); background:var(--green2); color:var(--green); border-radius:12px; padding:8px 12px; font-weight:700; }
+    .assistant-dialog { width:min(570px,calc(100% - 24px)); max-height:min(850px,90dvh); padding:0; border:1px solid var(--line); border-radius:24px; background:var(--white); color:var(--ink); box-shadow:var(--shadow); overflow:auto; }
+    .assistant-dialog::backdrop { background:rgba(20,32,24,.46); backdrop-filter:blur(3px); }
+    .assistant-head { display:flex; justify-content:space-between; align-items:start; gap:12px; padding:22px 22px 15px; background:var(--green2); }
+    .assistant-head h2 { font:400 29px/1.15 var(--serif); margin:4px 0; }
+    .assistant-head p,.assistant-note { color:var(--muted); font-size:12px; margin:4px 0; }
+    .assistant-body { padding:18px 22px 22px; }
+    .assistant-log { display:flex; flex-direction:column; gap:10px; max-height:38dvh; overflow:auto; padding:4px 0 12px; }
+    .assistant-bubble { border:1px solid var(--line); border-radius:15px; padding:11px 14px; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--paper); }
+    .assistant-bubble.user { align-self:flex-end; background:var(--green2); max-width:90%; }
+    .assistant-bubble ul { margin:7px 0; padding-left:20px; }
+    .assistant-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
+    .assistant-actions button,.assistant-form button { border:1px solid var(--line); border-radius:10px; background:var(--green2); color:var(--green); padding:8px 12px; font-weight:650; }
+    .assistant-form { display:flex; gap:8px; margin-top:10px; }
+    .assistant-form input,.assistant-settings input:not([type=checkbox]) { min-width:0; border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--paper); color:var(--ink); font:inherit; }
+    .assistant-form input { flex:1; }
+    .assistant-settings { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
+    .assistant-settings summary { cursor:pointer; font-weight:700; color:var(--green); }
+    .assistant-settings label { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .assistant-settings input[type=checkbox] { accent-color:var(--green); }
+    .assistant-status { min-height:18px; font-size:12px; color:var(--muted); margin-top:8px; }
+    @media(max-width:650px) {
+      .assistant-dialog { width:100%; max-width:none; max-height:94dvh; margin:auto 0 0; border-radius:22px 22px 0 0; }
+      .assistant-head,.assistant-body { padding-left:15px; padding-right:15px; }
+      .assistant-trigger { padding:7px 9px; }
+    }
+  </style>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -191,7 +219,7 @@
     <div class="side-spacer"></div><div class="side-note"><p>Little by little, a little becomes a lot.</p><small>A gentle reminder for today</small></div><div class="profile"><div class="avatar">Y</div><div><strong>Your space</strong><small>Made for your rhythm</small></div><button class="dots" aria-label="More options">···</button></div>
   </aside>
   <main class="main">
-    <div class="topline"><div class="crumb">My space <span>/</span> <b id="crumb-view">My day</b></div><div class="top-actions"><span class="today-badge" id="today-badge">TODAY</span><button class="sync-account" id="sync-account" type="button" data-state="local" aria-label="Sign in to sync across devices" title="Sign in to sync across phone and desktop"><span class="sync-icon" aria-hidden="true">↗</span><span id="sync-label">Sign in</span></button><button class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="bulb-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.5 1.2 2.4h4c0-.9.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6v4m-2-2h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button class="icon-btn" id="export-btn" aria-label="Export planner backup" title="Download a backup">⇩</button><button class="icon-btn" id="reset-day" aria-label="Reset selected day" title="Reset selected day">↺</button></div></div>
+    <div class="topline"><div class="crumb">My space <span>/</span> <b id="crumb-view">My day</b></div><div class="top-actions"><button class="assistant-trigger" id="assistant-open" type="button" aria-label="Open AI planner assistant">✧ AI</button><span class="today-badge" id="today-badge">TODAY</span><button class="sync-account" id="sync-account" type="button" data-state="local" aria-label="Sign in to sync across devices" title="Sign in to sync across phone and desktop"><span class="sync-icon" aria-hidden="true">↗</span><span id="sync-label">Sign in</span></button><button class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode"><svg class="bulb-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4.2 12.6c.9.7 1.2 1.5 1.2 2.4h4c0-.9.3-1.7 1.2-2.4A7 7 0 0 0 12 2Z" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 6v4m-2-2h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><button class="icon-btn" id="export-btn" aria-label="Export planner backup" title="Download a backup">⇩</button><button class="icon-btn" id="reset-day" aria-label="Reset selected day" title="Reset selected day">↺</button></div></div>
     <section id="planner-page" class="workspace-page"><header class="hero"><div><div class="eyebrow" id="date-eyebrow">A FRESH PAGE</div><h1 id="greeting">Make room for <em>your day.</em></h1><p class="hero-sub">A little structure, a little softness. Find a rhythm that feels like yours.</p></div><button class="primary-btn" id="add-plan"><span>＋</span> Add to day</button></header>
     <div class="viewbar"><div class="view-tabs" role="tablist" aria-label="Planner view"><button class="active" data-view="day" role="tab">Day</button><button data-view="week" role="tab">Week</button><button data-view="month" role="tab">Month</button><button data-view="year" role="tab">Year</button></div><div class="date-nav"><button id="date-prev" aria-label="Previous">‹</button><div class="date-title" id="date-title"></div><button id="date-next" aria-label="Next">›</button><button id="date-today" class="quiet-link">Today</button></div></div>
     <div class="layout"><section class="column" id="planner-column"><div id="planner-content"></div></section><aside class="column" id="wellness"><div class="focus-card"><div class="focus-inner"><div class="progress-ring" id="progress-ring"><span id="progress-percent">0%</span></div><div class="focus-copy"><small>YOUR DAY, IN MOTION</small><h3 id="progress-title">A good start</h3><p id="progress-text">Every small step counts.</p></div><button class="focus-arrow" id="jump-wellness" aria-label="See your routines">⌄</button></div></div>
@@ -206,6 +234,34 @@
 </main>
 </div><div class="toast" id="toast" role="status" aria-live="polite"></div><div class="theme-flash" id="theme-flash" aria-hidden="true"></div>
 <dialog id="entry-dialog"><form class="modal-form" id="entry-form"><div class="modal-top"><div><h3 id="modal-title">Add to your day</h3><p id="modal-subtitle">Make a little space for what matters.</p></div><button type="button" class="close-btn" id="modal-close" aria-label="Close">×</button></div><div class="fields" id="modal-fields"></div><div class="modal-actions"><button type="button" class="secondary-btn" id="modal-cancel">Cancel</button><button type="submit" class="primary-btn" id="modal-submit">Add to day</button></div></form></dialog>
+<dialog id="assistant-dialog" class="assistant-dialog" aria-labelledby="assistant-title">
+  <div class="assistant-head">
+    <div><div class="eyebrow">Your planner</div><h2 id="assistant-title">Planner assistant</h2><p>Ask me about your day or to move activities.</p></div>
+    <button class="close-btn" id="assistant-close" type="button" aria-label="Close assistant">×</button>
+  </div>
+  <div class="assistant-body">
+    <div id="assistant-log" class="assistant-log" role="log" aria-live="polite"></div>
+    <form id="assistant-form" class="assistant-form">
+      <input id="assistant-message" aria-label="Message the planner assistant" maxlength="1000" placeholder="Add leg workout tomorrow…" required>
+      <button type="submit" id="assistant-send">Send</button>
+    </form>
+    <div class="assistant-actions"><button id="assistant-undo" type="button">Undo last change</button></div>
+    <div id="assistant-status" class="assistant-status" role="status"></div>
+    <details class="assistant-settings">
+      <summary>Mobile reminders and preferences</summary>
+      <p class="assistant-note">Get push reminders for timed workouts, study sessions and tasks. Skincare reminders are at 08:00 and 20:00 when planned. Water is sent at the time below.</p>
+      <label>Time zone <input id="assistant-zone" placeholder="Asia/Kolkata"></label>
+      <label>Water reminder <input id="assistant-water" type="time" value="14:00"></label>
+      <label><input id="assistant-auto" type="checkbox"> Apply clear changes automatically</label>
+      <p class="assistant-note">Otherwise, review each proposed change before applying it. Push reminders require sign-in and notification permission on each device.</p>
+      <div class="assistant-actions">
+        <button id="assistant-save-settings" type="button">Save preferences</button>
+        <button id="assistant-enable" type="button">Enable on this device</button>
+        <button id="assistant-disable" type="button">Disable account reminders</button>
+      </div>
+    </details>
+  </div>
+</dialog>
 <dialog id="study-editor" class="study-editor" aria-labelledby="study-editor-title">
   <form class="modal-form" id="study-editor-form">
     <div class="modal-top"><div><h3 id="study-editor-title">Edit study branch</h3><p>Change the name, notes, or location of this branch.</p></div><button type="button" class="close-btn" id="close-study-editor" aria-label="Close">×</button></div>
@@ -219,7 +275,7 @@
   </form>
 </dialog>
 <script type="module">
-import { auth, api } from '@appdeploy/client';
+import { auth, api, notifications } from '@appdeploy/client';
 (()=>{
   const query=s=>document.querySelector(s), queryAll=s=>[...document.querySelectorAll(s)];
   const storeKey='day-to-year-planner-v1',treeKey='day-to-year-ai-tree-v1',repeatKey='day-to-year-movement-repeat-v1';
@@ -234,6 +290,7 @@ import { auth, api } from '@appdeploy/client';
   ]});
   const today=new Date(); today.setHours(0,0,0,0);
   let selected=new Date(today), view='day', workspace='planner', timer=null, seconds=25*60, toastTimeout, studyTree, currentUser=null, cloudReady=false, syncTimer=null, syncChain=Promise.resolve();
+  let cloudRevision=null, cloudDirty=false, cloudChangeVersion=0;
   const fmtKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const defaultDay=()=>({tasks:[{time:'07:30',name:'A slow morning & skincare',detail:'Ease into the day',kind:'wellness',done:false},{time:'09:00',name:'Deep focus · Biology',detail:'Cell structure — 45 min',kind:'study',done:false},{time:'11:00',name:'A little stretch break',detail:'Move and refill your water',kind:'wellness',done:false},{time:'13:00',name:'Lunch away from your screen',detail:'A proper pause',kind:'personal',done:false},{time:'20:30',name:'Evening wind-down',detail:'Skincare, then a good book',kind:'personal',done:false}],water:0,exercises:[{name:'Warm-up walk',detail:'5 min',time:'16:00',done:false},{name:'Bodyweight squats',detail:'3 × 12 reps',time:'16:10',done:false},{name:'Glute bridges',detail:'3 × 12 reps',time:'16:20',done:false},{name:'Gentle stretch',detail:'5 min',time:'16:30',done:false}],topics:[{name:'Biology',done:false,open:true,subs:[{name:'Cell structure',done:false},{name:'Cell transport',done:false}]},{name:'Mathematics',done:false,open:false,subs:[{name:'Quadratic equations',done:false},{name:'Practice set 4',done:false}]}],skin:{am:[{name:'Gentle cleanse',done:false},{name:'Moisturizer',done:false},{name:'SPF',done:false}],pm:[{name:'Cleanse',done:false},{name:'Moisturizer',done:false}]}});
   const emptyDay=()=>({tasks:[],water:0,exercises:[],topics:[],studySessions:[],skin:{am:[],pm:[]}});
@@ -277,9 +334,20 @@ import { auth, api } from '@appdeploy/client';
     for(const move of copy.pattern.flat()){delete move.image;if(!move.imagePath)delete move.imagePath}
     return copy;
   }
-  async function pushCloudState(){if(!currentUser)return;updateSyncButton('syncing');await prepareCloudImages();const payload={days:daysSnapshot(true),movementRepeat:cloudMovementRepeat(),studyTree:JSON.parse(JSON.stringify(studyTree)),theme:document.documentElement.dataset.theme||'light'};await api.put('/api/planner',payload);cacheState();updateSyncButton('synced')}
-  function queueCloudSave(){if(!cloudReady||!currentUser)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>{syncChain=syncChain.then(()=>pushCloudState()).catch(error=>{console.error(error);updateSyncButton('error');toast('Saved on this device. Cloud sync needs a retry.')})},500)}
+  async function pushCloudState(){
+    if(!currentUser)return;
+    const version=cloudChangeVersion;
+    updateSyncButton('syncing');
+    await prepareCloudImages();
+    const payload={days:daysSnapshot(true),movementRepeat:cloudMovementRepeat(),studyTree:JSON.parse(JSON.stringify(studyTree)),theme:document.documentElement.dataset.theme||'light',expectedUpdatedAt:cloudRevision};
+    const response=await api.put('/api/planner',payload);
+    cloudRevision=response.data.updatedAt;
+    if(version===cloudChangeVersion)cloudDirty=false;
+    cacheState();updateSyncButton('synced');
+  }
+  function queueCloudSave(){if(!cloudReady||!currentUser)return;cloudDirty=true;cloudChangeVersion++;clearTimeout(syncTimer);syncTimer=setTimeout(()=>{syncChain=syncChain.then(()=>pushCloudState()).catch(error=>{console.error(error);updateSyncButton('error');toast('Saved on this device. Cloud sync needs a retry.')})},500)}
   function applyCloudState(remote){
+    cloudRevision=remote.updatedAt||null;cloudDirty=false;
     all=remote.days&&typeof remote.days==='object'?remote.days:{};
     studyTree=normalizeStudyTree(remote.studyTree||studySeed());
     movementRepeat=Object.hasOwn(remote,'movementRepeat')?remote.movementRepeat:undefined;
@@ -291,7 +359,7 @@ import { auth, api } from '@appdeploy/client';
     if(initializeMovementRepeat())repeatNeedsSync=true;
     cacheState();render()
   }
-  async function initCloudSync(){try{currentUser=await auth.getUser();if(!currentUser){if(localStorage.getItem(storeKey)&&movementRepeat!==undefined)cacheState();cloudReady=false;updateSyncButton('local');return}updateSyncButton('syncing');const response=await api.get('/api/planner'),remote=response.data||{},remembered=localStorage.getItem('day-to-year-cloud-user')===currentUser.userId,hasLocal=Boolean(localStorage.getItem(storeKey)||localStorage.getItem(treeKey));if(remote.exists){if(!remembered&&hasLocal){const keepLocal=window.confirm('A planner is already saved to your account. Choose OK to upload this device’s plan; choose Cancel to load the account copy.');if(keepLocal)await pushCloudState();else applyCloudState(remote)}else applyCloudState(remote)}else await pushCloudState();cloudReady=true;if(repeatNeedsSync){repeatNeedsSync=false;queueCloudSave()}try{localStorage.setItem('day-to-year-cloud-user',currentUser.userId)}catch{}updateSyncButton('synced')}catch(error){console.error(error);cloudReady=false;updateSyncButton('error');toast('Your planner is available here. Sign in or retry cloud sync.')}}
+  async function initCloudSync(){try{currentUser=await auth.getUser();if(!currentUser){if(localStorage.getItem(storeKey)&&movementRepeat!==undefined)cacheState();cloudReady=false;updateSyncButton('local');return}updateSyncButton('syncing');const response=await api.get('/api/planner'),remote=response.data||{};cloudRevision=remote.updatedAt||null;const remembered=localStorage.getItem('day-to-year-cloud-user')===currentUser.userId,hasLocal=Boolean(localStorage.getItem(storeKey)||localStorage.getItem(treeKey));if(remote.exists){if(!remembered&&hasLocal){const keepLocal=window.confirm('A planner is already saved to your account. Choose OK to upload this device’s plan; choose Cancel to load the account copy.');if(keepLocal)await pushCloudState();else applyCloudState(remote)}else applyCloudState(remote)}else await pushCloudState();cloudReady=true;if(repeatNeedsSync){repeatNeedsSync=false;queueCloudSave()}try{localStorage.setItem('day-to-year-cloud-user',currentUser.userId)}catch{}updateSyncButton('synced')}catch(error){console.error(error);cloudReady=false;updateSyncButton('error');toast('Your planner is available here. Sign in or retry cloud sync.')}}
   function save(){if(repeatAnchorDirty){refreshMovementPattern();repeatAnchorDirty=false}if(movementRepeat===undefined)initializeMovementRepeat(selected);cacheState();queueCloudSave();render()}
   function dateCopy(d){let x=new Date(d);x.setHours(0,0,0,0);return x}
   function formatDate(d,opts={weekday:'long',month:'long',day:'numeric'}){return new Intl.DateTimeFormat(undefined,opts).format(d)}
@@ -555,7 +623,165 @@ import { auth, api } from '@appdeploy/client';
   query('#study-editor-form').onsubmit=e=>{e.preventDefault();saveStudyEditor()};
   query('#close-study-editor').onclick=query('#cancel-study-editor').onclick=()=>query('#study-editor').close();
   query('#delete-study-node').onclick=deleteStudyNode;
-  render();initializeMovementRepeat();updateSyncButton('local');void initCloudSync();
+  const assistantDialog=query('#assistant-dialog');
+  const deviceZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+  let assistantSettings={enabled:false,timezone:deviceZone(),waterTime:'14:00',autoApply:false};
+  let assistantBusy=false;
+  const assistantStatus=message=>{query('#assistant-status').textContent=message};
+  function bubble(message,role='assistant'){
+    const node=document.createElement('div');
+    node.className='assistant-bubble '+role;
+    node.textContent=message;
+    query('#assistant-log').append(node);
+    node.scrollIntoView({block:'nearest',behavior:'smooth'});
+    return node;
+  }
+  function busy(value){
+    assistantBusy=value;
+    query('#assistant-send').disabled=value||!cloudReady;
+    query('#assistant-undo').disabled=value||!cloudReady;
+  }
+  function paintSettings(){
+    query('#assistant-zone').value=assistantSettings.timezone;
+    query('#assistant-water').value=assistantSettings.waterTime;
+    query('#assistant-auto').checked=assistantSettings.autoApply;
+    query('#assistant-disable').disabled=!assistantSettings.enabled||!cloudReady;
+    query('#assistant-enable').disabled=!cloudReady;
+    query('#assistant-save-settings').disabled=!cloudReady;
+  }
+  async function openAssistant(){
+    if(!assistantDialog.open)assistantDialog.showModal();
+    if(!query('#assistant-log').children.length)
+      bubble('I can add, edit, complete, move or swap activities, log water and summarize your day. Try “Add leg workout tomorrow at 4 pm.”');
+    busy(false);
+    if(!cloudReady){
+      assistantStatus('Sign in and sync your planner to use the cloud assistant and reminders.');
+      paintSettings();return;
+    }
+    assistantStatus('Loading preferences…');
+    try{
+      const response=await api.get('/api/assistant/settings');
+      assistantSettings=response.data;
+      if(!assistantSettings.updatedAt)assistantSettings.timezone=deviceZone();
+      paintSettings();
+      assistantStatus(assistantSettings.enabled?'Account reminders are on.':'Reminders are off.');
+    }catch{assistantStatus('Could not load preferences. Close and reopen to retry.');paintSettings()}
+  }
+  async function flushPlanner(){
+    clearTimeout(syncTimer);
+    await syncChain;
+    if(cloudDirty){
+      syncChain=syncChain.catch(()=>{}).then(()=>pushCloudState());
+      await syncChain;
+    }
+  }
+  async function reloadPlanner(){
+    const response=await api.get('/api/planner');
+    if(response.data?.exists)applyCloudState(response.data);
+  }
+  async function applyAssistantPlan(plan){
+    if(assistantBusy)return;
+    busy(true);assistantStatus('Applying change…');
+    try{
+      await flushPlanner();
+      await api.post('/api/assistant/apply',{command:plan.command,revision:plan.revision});
+      bubble('Done. Your workout calendar was updated.');
+      await reloadPlanner();
+      assistantStatus('Synced to your planner.');
+    }catch(err){assistantStatus(err?.message||'Could not apply this change. Request a new preview.')}
+    finally{busy(false)}
+  }
+  function showPlan(plan){
+    const node=bubble('Here is the proposed change.');
+    const list=document.createElement('ul');
+    for(const move of plan.moves){
+      const li=document.createElement('li');
+      li.textContent=['add','complete','remove','edit','water'].includes(plan.command.kind)
+        ? move.names.join(', ')+' · '+move.to+(plan.command.kind==='add'?' · '+move.from:'')
+        : move.from+' → '+move.to+' · '+move.count+' item'+(move.count===1?'':'s')+' ('+move.names.join(', ')+')';
+      list.append(li);
+    }
+    node.append(list);
+    const actions=document.createElement('div');actions.className='assistant-actions';
+    const apply=document.createElement('button');apply.type='button';apply.textContent='Apply change';
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Dismiss';
+    apply.onclick=()=>{actions.remove();void applyAssistantPlan(plan)};
+    cancel.onclick=()=>{actions.remove();bubble('Change dismissed.')};
+    actions.append(apply,cancel);node.append(actions);
+  }
+  query('#assistant-form').onsubmit=async e=>{
+    e.preventDefault();
+    const input=query('#assistant-message'),message=input.value.trim();
+    if(!message||assistantBusy||!cloudReady)return;
+    input.value='';bubble(message,'user');busy(true);assistantStatus('Thinking…');
+    try{
+      await flushPlanner();
+      const response=await api.post('/api/assistant/plan',{message,timezone:deviceZone()});
+      const plan=response.data;
+      if(plan.kind==='preview'){
+        busy(false);
+        if(assistantSettings.autoApply && plan.command.kind!=='remove')await applyAssistantPlan(plan);
+        else{showPlan(plan);assistantStatus('Review the change before applying it.')}
+      }else{bubble(plan.message||'Try asking me to shift or swap workouts.');assistantStatus('')}
+    }catch(err){input.value=message;bubble('I could not complete that request. Your message is ready to retry.');assistantStatus(err?.message||'Request failed.')}
+    finally{busy(false)}
+  };
+  query('#assistant-undo').onclick=async()=>{
+    if(assistantBusy||!cloudReady)return;
+    busy(true);assistantStatus('Undoing…');
+    try{
+      await flushPlanner();
+      await api.post('/api/assistant/undo',{});
+      bubble('The last assistant change was undone.');
+      await reloadPlanner();assistantStatus('Synced to your planner.');
+    }catch(err){assistantStatus(err?.message||'Undo is unavailable after another planner change.')}
+    finally{busy(false)}
+  };
+  function settingsFromForm(enabled){
+    const timezone=query('#assistant-zone').value.trim(),waterTime=query('#assistant-water').value;
+    try{new Intl.DateTimeFormat('en',{timeZone:timezone}).format()}catch{throw new Error('Enter a valid IANA time zone, such as Asia/Kolkata.')}
+    if(!waterTime)throw new Error('Choose a water reminder time.');
+    return {enabled,timezone,waterTime,autoApply:query('#assistant-auto').checked};
+  }
+  async function saveAssistantSettings(enabled){
+    const settings=settingsFromForm(enabled);
+    const response=await api.put('/api/assistant/settings',settings);
+    assistantSettings=response.data;paintSettings();
+  }
+  query('#assistant-save-settings').onclick=async()=>{
+    try{await saveAssistantSettings(assistantSettings.enabled);assistantStatus('Preferences saved.')}
+    catch(err){assistantStatus(err?.message||'Could not save preferences.')}
+  };
+  query('#assistant-enable').onclick=async()=>{
+    if(!cloudReady)return;
+    try{
+      settingsFromForm(true);
+      await notifications.subscribe();
+      await saveAssistantSettings(true);
+      assistantStatus('Reminders enabled. Keep this time zone updated when travelling.');
+    }catch(err){assistantStatus(err?.message||'Could not enable notifications. Check your browser permission.')}
+  };
+  query('#assistant-disable').onclick=async()=>{
+    try{
+      await saveAssistantSettings(false);
+      await notifications.unsubscribe({showUi:false});
+      assistantStatus('Account reminders disabled.');
+    }catch(err){assistantStatus(err?.message||'Could not finish disabling reminders.')}
+  };
+  query('#assistant-open').onclick=()=>void openAssistant();
+  query('#assistant-close').onclick=()=>assistantDialog.close();
+  notifications.onMessage(()=>toast('A planner reminder has arrived.'));
+  async function refreshCloudPlanner(){
+    if(!cloudReady||cloudDirty||document.visibilityState!=='visible')return;
+    try{
+      const response=await api.get('/api/planner'),remote=response.data;
+      if(!cloudDirty&&remote?.exists&&remote.updatedAt!==cloudRevision)applyCloudState(remote);
+    }catch{}
+  }
+  document.addEventListener('visibilitychange',()=>void refreshCloudPlanner());
+  setInterval(()=>void refreshCloudPlanner(),60000);
+  render();initializeMovementRepeat();updateSyncButton('local');
+  void initCloudSync().then(()=>{if(new URLSearchParams(location.search).get('assistant')==='1')void openAssistant()});
 })();
 
 </script>
