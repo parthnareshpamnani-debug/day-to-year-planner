@@ -6,13 +6,16 @@
     "covers": [
       "AppDeploy account sign-in",
       "cross-device planner cloud load and save",
-      "responsive mobile navigation"
+      "responsive mobile navigation",
+      "assistant signed-in access",
+      "assistant settings route"
     ],
     "description": "Use the account sign-in and confirm the planner loads and saves through the shared cloud account.",
     "steps": [
       "Open the planner on a mobile viewport",
       "Tap Sign in and finish the available account flow",
-      "Add a calendar item and reopen the planner"
+      "Add a calendar item and reopen the planner",
+      "Open AI and review the mobile reminder preferences after signing in"
     ],
     "expected": "The signed-in account shows the synced state and the saved item is available after reopening."
   },
@@ -34,7 +37,7 @@
     "expected": "Calendar counts and wellness progress update, navigation remains usable, and the dark theme transition completes."
   },
   {
-    "name": "Repeat a shuffled movement week and sync photos",
+    "name": "Repeat and adjust workouts with the planner assistant",
     "viewport": "mobile",
     "covers": [
       "weekly workout scheduling",
@@ -42,16 +45,26 @@
       "exercise image upload and cloud storage",
       "main calendar workout sync",
       "weekly movement repetition",
-      "independent weekly adjustments"
+      "independent weekly adjustments",
+      "AI assistant plan and apply routes",
+      "assistant undo",
+      "cloud revision sync",
+      "natural language workout creation",
+      "assistant preview and undo",
+      "water logging"
     ],
     "description": "Shuffle a movement week, carry its layout forward, and adjust a future week independently.",
     "steps": [
       "Open Movement and add two exercises, including a photo",
       "Use Mix it up and confirm weekly repeat is on",
       "Open the next week and move one exercise to another weekday",
-      "Open the matching days in the main planner"
+      "Open the matching days in the main planner",
+      "Open AI and ask to shift today's workouts forward one day",
+      "Review the proposed moves, apply them, then undo the change",
+      "Ask the assistant to add my leg workout to tommorow",
+      "Review and apply the new workout, then ask to log two glasses of water"
     ],
-    "expected": "The shuffled layout appears in the next week with photos, and moving an exercise changes only that week and its calendar entries."
+    "expected": "The assistant previews and saves the workout on the requested day, logs water, and supports undo. Weekly changes remain visible in the calendar."
   },
   {
     "name": "Create, edit, and schedule study trees",
@@ -63,16 +76,18 @@
       "study session weekday movement",
       "multiple study trees",
       "branch editing and reorganization",
-      "root editing"
+      "root editing",
+      "assistant study session creation and completion"
     ],
     "description": "Create a learning tree, edit its branches, and confirm scheduled sessions reflect renamed topics.",
     "steps": [
       "Open Study tree and create a new tree",
       "Add a branch, edit its name and move it under another branch",
       "Edit the Artificial intelligence tree name and schedule a branch",
-      "Reopen the matching day in the planner"
+      "Reopen the matching day in the planner",
+      "Ask the assistant to schedule a study topic tomorrow and mark it complete"
     ],
-    "expected": "Both trees remain available, edits persist, and the scheduled session shows the branch name."
+    "expected": "Both trees remain available, edits persist, and the scheduled session shows the branch name. Assistant-created sessions link to the study tree."
   },
   {
     "name": "Use the planner comfortably on a phone",
@@ -82,14 +97,21 @@
       "dark mode persistence",
       "local planner cache and export",
       "installable PWA manifest and launcher icon",
-      "cached app shell"
+      "cached app shell",
+      "assistant reminder preferences",
+      "notification enablement",
+      "mobile assistant chat",
+      "study and task rescheduling"
     ],
     "description": "Check the compact navigation, planner controls, theme setting, and backup flow at a phone viewport.",
     "steps": [
       "Open the app at a phone-sized viewport",
       "Use the browser install option to add the planner to the home screen",
-      "Relaunch it and add a planner item"
+      "Relaunch it and add a planner item",
+      "Open AI and ask what is planned today",
+      "Open reminder preferences and save a time zone and water reminder time",
+      "Ask to move a study session to an empty day and apply the preview"
     ],
-    "expected": "The planner opens in its app-style window with its icon, and the cached shell opens while planner data remains available locally."
+    "expected": "The phone layout remains usable, the assistant displays the day's plan, preferences persist, and the study session moves in the synced calendar. Notification permission is requested only when enabling reminders."
   }
 ]
