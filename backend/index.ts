@@ -1,5 +1,6 @@
 import { db, storage, router, json, error, requireAuth } from '@appdeploy/sdk';
 import { assistantRoutes, runPlannerReminderJob } from './planner-assistant';
+import { chatRoutes } from './planner-chat';
 export const plannerReminderJob = runPlannerReminderJob;
 
 type JsonRecord = Record<string, unknown>;
@@ -7,6 +8,8 @@ type PlannerRecord = {
   days: Record<string, unknown>;
   studyTree: unknown;
   movementRepeat: unknown;
+  overallTasks?: unknown[];
+  lifeData?: unknown;
   theme: string;
   updatedAt: string;
 };
@@ -46,6 +49,7 @@ function collectImagePaths(
 
 export const handler = router({
   ...assistantRoutes,
+  ...chatRoutes,
   'GET /api/_healthcheck': [async () => json({ message: 'Success' })],
 
   'GET /api/planner': [
@@ -66,6 +70,8 @@ export const handler = router({
         days: record.days || {},
         studyTree: record.studyTree,
         movementRepeat: record.movementRepeat,
+        overallTasks: record.overallTasks || [],
+        lifeData: record.lifeData || { habits: [], checks: {}, focusSessions: 0 },
         theme: record.theme,
         imageUrls,
         updatedAt: record.updatedAt,
@@ -95,6 +101,8 @@ export const handler = router({
         days: ctx.body.days,
         studyTree: ctx.body.studyTree,
         movementRepeat: repeat ?? null,
+        overallTasks: Array.isArray(ctx.body.overallTasks) ? ctx.body.overallTasks.slice(0, 1000) : [],
+        lifeData: isRecord(ctx.body.lifeData) ? ctx.body.lifeData : { habits: [], checks: {}, focusSessions: 0 },
         theme,
         updatedAt: new Date().toISOString(),
       };

@@ -61,7 +61,7 @@ function weekdayIndex(key: string): number {
 function revision(previous?: string): string {
   return new Date(Math.max(Date.now(), (Date.parse(previous || '') || 0) + 1)).toISOString();
 }
-function projectedExercises(planner: RecordValue, key: string): RecordValue[] {
+export function projectedExercises(planner: RecordValue, key: string): RecordValue[] {
   const existing = planner.days?.[key]?.exercises;
   const moves: RecordValue[] = Array.isArray(existing) ? existing : [];
   const repeat = planner.movementRepeat;
@@ -115,7 +115,7 @@ function interpretLocally(message: string, today: string): Command | null {
   const period = /\b(morning|am)\b/.test(text) ? 'am' : /\b(evening|night|pm)\b/.test(text) ? 'pm' : undefined;
   if (scope === 'skincare' && !period &&
       !/^(?:what|show|list|tell me|summarize|summary|plan for)\b/.test(text)) return null;
-  const timeMatch = text.match(/\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
+  const timeMatch = text.match(/\b(?:at|to)\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
   let time = scope === 'workouts' ? '16:00' : scope === 'study' ? '17:00' : '12:00';
   if (timeMatch) {
     let hour = Number(timeMatch[1]);
@@ -168,9 +168,14 @@ function interpretLocally(message: string, today: string): Command | null {
     const days = amount ? (words[amount[1]] || Number(amount[1])) : 1;
     if (days >= 1 && days <= 7) return { ...base, kind: 'shift', days };
   }
+  // Handle natural-language time edits, including “change the loop study time to 12:00”.
+  // The activity name is the text between the command and the study/workout/task noun or “time”.
   if (prefix && ['edit', 'change'].includes(prefix[1]) && timeMatch && dates.length <= 1) {
-    const title = titleBeforeDate(prefix[0].length)
+    let title = titleBeforeDate(prefix[0].length)
       .replace(/\b(?:time|to|at)\s*$/, '').trim();
+    title = title.replace(/\s+(?:study|studying|workout|exercise|task)\s+(?:session\s+)?time$/i, '')
+      .replace(/\s+(?:study|studying|workout|exercise|task)$/i, '')
+      .replace(/^(?:the|my|a|an)\s+/i, '').trim();
     if (title) return { ...base, kind: 'edit', title, time };
   }
   if (/\b(?:swap|exchange)\b/.test(text) && dates.length === 2)
@@ -192,8 +197,7 @@ function interpretLocally(message: string, today: string): Command | null {
 
 function validCommand(value: unknown): value is Command {
   if (!record(value) || !['shift', 'swap', 'move', 'add', 'complete', 'remove', 'edit', 'water', 'summary', 'help'].includes(value.kind)) return false;
-  if (value.kind === 'help') return true;
-  if (value.kind === 'summary') return validDate(value.from);
+  if (value.kind === 'help') return true;  if (value.kind === 'summary') return validDate(value.from);
   if (value.kind === 'water') return validDate(value.from) && Number.isInteger(value.amount) &&
     value.amount >= 0 && value.amount <= 8 && ['add', 'set'].includes(value.mode);
   if (!['workouts', 'study', 'tasks', 'skincare'].includes(value.scope)) return false;
@@ -392,12 +396,17 @@ function makeChange(planner: RecordValue, command: Command) {
     const day = next.days[pair.to];
     const list = dayItems(next, pair.to, command);
     setDayItems(day, command, [...list, ...(original.get(pair.from) || []).filter(selected)]);
-  }
-  const moves = pairs.map(pair => ({
+  }  const moves = pairs.map(pair => ({
     ...pair, count: pending(pair.from).length,
     names: pending(pair.from).slice(0, 8).map(item => itemName(item).slice(0, 80)),
   }));
   return { next, moves };
+}
+export function previewAssistantChange(planner: RecordValue, value: unknown) {
+  if (!validCommand(value) || value.kind === 'help' || value.kind === 'summary')
+    throw new Error('Please specify a valid planner change.');
+  const change = makeChange(planner, value);
+  return { kind: 'preview', command: value, moves: change.moves, revision: planner.updatedAt };
 }
 const defaultSettings = (): Settings => ({
   enabled: false, timezone: 'UTC', waterTime: '14:00', autoApply: false, updatedAt: '',
@@ -586,8 +595,7 @@ export const assistantRoutes = {
 };
 
 function minutes(time: string): number {
-  const [hour, minute] = time.split(':').map(Number);
-  return hour * 60 + minute;
+  const [hour, minute] = time.split(':').map(Number);  return hour * 60 + minute;
 }
 function dueReminders(planner: RecordValue, settings: Settings, date: string, time: string): string[] {
   const day = planner.days?.[date] || {};
