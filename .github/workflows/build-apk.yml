@@ -10,7 +10,7 @@ on:
       app_url:
         description: "Published HTTPS URL of your Day to Year planner"
         required: true
-        default: "https://day-to-year-planner-iarccx.v2.appdeploy.ai/"
+        default: "https://day-to-year-planner.ai.studio/"
 
 jobs:
   build-apk:
@@ -51,7 +51,7 @@ jobs:
 
       - name: Configure Bubblewrap SDK paths & signing key
         env:
-          APP_URL: ${{ inputs.app_url || 'https://day-to-year-planner-iarccx.v2.appdeploy.ai/' }}
+          APP_URL: ${{ inputs.app_url || 'https://day-to-year-planner.ai.studio/' }}
         run: |
           mkdir -p "$HOME/.bubblewrap"
           node -e "
