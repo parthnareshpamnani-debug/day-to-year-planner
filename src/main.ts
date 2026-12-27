@@ -3,6 +3,9 @@ import lightBackdrop from './assets/images/pastel_mountain_backdrop_179838570246
 import darkBackdrop from './assets/images/twilight_mountain_backdrop_1798385702733.jpg';
 import { initBackground3D } from './scene3d';
 import { initImmersion } from './immersion';
+import { initMobileNav } from './mobile-nav';
+import { initPwaInstall } from './pwa-install';
+import { initCloudSync } from './cloud-sync';
 
 const root = document.documentElement.style;
 root.setProperty('--bg-light-art', `url("${lightBackdrop}")`);
@@ -47,4 +50,7 @@ initImmersion(
   (intensity) => bg3d?.triggerPulse(intensity),
   (ws) => bg3d?.setWorkspace(ws),
 );
+initMobileNav();
+initPwaInstall();
+initCloudSync();
 

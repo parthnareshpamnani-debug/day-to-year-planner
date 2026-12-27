@@ -1,0 +1,43 @@
+{
+  "packageId": "ai.appdeploy.v2.day_to_year_planner_iarccx.twa",
+  "host": "ais-pre-n3sykwstrk6jl7q5y6qqi5-718573644888.asia-east1.run.app",
+  "name": "Day to Year Planner",
+  "launcherName": "Day to Year",
+  "display": "standalone",
+  "themeColor": "#e6eef7",
+  "themeColorDark": "#101828",
+  "navigationColor": "#e6eef7",
+  "navigationColorDark": "#101828",
+  "navigationDividerColor": "#e6eef7",
+  "navigationDividerColorDark": "#101828",
+  "backgroundColor": "#e6eef7",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://ais-pre-n3sykwstrk6jl7q5y6qqi5-718573644888.asia-east1.run.app/resources/icon-512.png",
+  "maskableIconUrl": "https://ais-pre-n3sykwstrk6jl7q5y6qqi5-718573644888.asia-east1.run.app/resources/icon-512.png",
+  "splashScreenFadeOutDuration": 280,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "daytoyear"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-n3sykwstrk6jl7q5y6qqi5-718573644888.asia-east1.run.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ais-pre-n3sykwstrk6jl7q5y6qqi5-718573644888.asia-east1.run.app/",
+  "minSdkVersion": 21,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1"
+}

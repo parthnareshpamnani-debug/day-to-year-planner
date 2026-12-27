@@ -1,0 +1,82 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_url:
+        description: "Published HTTPS URL of your Day to Year planner"
+        required: true
+        default: "https://ais-pre-n3sykwstrk6jl7q5y6qqi5-718573644888.asia-east1.run.app"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Configure Bubblewrap SDK paths & signing key
+        env:
+          APP_URL: ${{ inputs.app_url }}
+        run: |
+          mkdir -p "$HOME/.bubblewrap"
+          node -e "
+            const fs = require('fs');
+            const os = require('os');
+            const path = require('path');
+            fs.writeFileSync(
+              path.join(os.homedir(), '.bubblewrap', 'config.json'),
+              JSON.stringify({
+                jdkPath: process.env.JAVA_HOME,
+                androidSdkPath: process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT
+              }, null, 2)
+            );
+            const url = process.env.APP_URL.replace(/\/+$/, '');
+            const m = JSON.parse(fs.readFileSync('twa-manifest.json', 'utf8'));
+            m.host = new URL(url).host;
+            m.iconUrl = url + '/resources/icon-512.png';
+            m.maskableIconUrl = url + '/resources/icon-512.png';
+            m.webManifestUrl = url + '/manifest.webmanifest';
+            m.fullScopeUrl = url + '/';
+            fs.writeFileSync('twa-manifest.json', JSON.stringify(m, null, 2));
+          "
+          KEY_PASS=$(openssl rand -hex 16)
+          echo "BUBBLEWRAP_KEYSTORE_PASSWORD=${KEY_PASS}" >> "$GITHUB_ENV"
+          echo "BUBBLEWRAP_KEY_PASSWORD=${KEY_PASS}" >> "$GITHUB_ENV"
+          keytool -genkeypair -v -keystore android.keystore \
+            -alias daytoyear -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "${KEY_PASS}" -keypass "${KEY_PASS}" \
+            -dname "CN=Day to Year, OU=Mobile, O=DayToYear, L=NA, ST=NA, C=US"
+
+      - name: Generate Android project & build signed APK
+        run: |
+          mkdir -p android-twa
+          cp twa-manifest.json android.keystore android-twa/
+          cd android-twa
+          yes | bubblewrap update --skipVersionUpgrade
+          yes | bubblewrap build --skipPwaValidation
+
+      - name: Upload downloadable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: day-to-year-android-apk
+          path: |
+            android-twa/app-release-signed.apk
+            android-twa/app/build/outputs/apk/release/*.apk

@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated user profile owned strictly by the signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Matches request.auth.uid; immutable."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "User email from Google Sign-In; strictly private to owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "User display name shown in the planner sync control."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (request.time); immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (request.time)."
+        }
+      },
+      "required": ["ownerId", "displayName", "createdAt", "updatedAt"]
+    },
+    "PlannerState": {
+      "title": "PlannerState",
+      "description": "Private synced planner state stored as native Firestore maps and lists for the signed-in user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Matches request.auth.uid; immutable."
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Schema version integer (4)."
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Monotonic client revision counter (>= 1)."
+        },
+        "days": {
+          "type": "object",
+          "description": "Native map of ISO date keys to day tasks, water, skin, exercises, and study sessions (inline base64 images stripped)."
+        },
+        "movementRepeat": {
+          "type": "object",
+          "description": "Optional repeating workout pattern metadata."
+        },
+        "studyTree": {
+          "type": "object",
+          "description": "Native map containing user study trees and progress."
+        },
+        "overallTasks": {
+          "type": "array",
+          "description": "Bounded list (max 300) of overall to-do task maps."
+        },
+        "lifeData": {
+          "type": "object",
+          "description": "Habits, habit checks, focus session count, roadmaps, and routine templates."
+        },
+        "extras": {
+          "type": "object",
+          "description": "Sleep, steps, mood, journal, money, budgets, no-spend days, notes, profile preferences, and workout chips (large base64 board images kept local)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp (request.time); immutable."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp (request.time)."
+        }
+      },
+      "required": ["ownerId", "schemaVersion", "revision", "days", "studyTree", "overallTasks", "lifeData", "extras", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document accessible exclusively by the owning verified user."
+    },
+    "/users/{userId}/planner/{docId}": {
+      "schema": { "$ref": "#/entities/PlannerState" },
+      "description": "Private synced planner state document (docId = 'state') owned exclusively by the parent user."
+    }
+  }
+}
