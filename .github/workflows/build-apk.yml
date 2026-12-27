@@ -38,6 +38,8 @@ jobs:
             ln -s "$ANDROID_HOME/$part" "$RUNNER_TEMP/bubblewrap-android-sdk/$part"
           done
           echo "BUBBLEWRAP_ANDROID_SDK=$RUNNER_TEMP/bubblewrap-android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$RUNNER_TEMP/bubblewrap-android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$RUNNER_TEMP/bubblewrap-android-sdk" >> "$GITHUB_ENV"
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
