@@ -2,7 +2,7 @@
 
 A responsive, installable planner for daily routines, workouts, study trees, hydration, and skincare.
 
-[Open the live planner](https://day-to-year-planner-iarccx.v2.appdeploy.ai/)
+[Open the live planner])
 
 ## Features
 
