@@ -1,6 +1,10 @@
 name: Build Android APK
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
     inputs:
       app_url:
