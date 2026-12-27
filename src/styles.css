@@ -843,6 +843,49 @@ textarea:focus-visible {
 :root[data-theme="dark"] .app .skin-part {
   background: rgba(20, 29, 46, 0.52);
 }
+.app .skin-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.app .skin-del {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 22px;
+  padding: 0;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.app .skin-del:hover {
+  background: rgba(226, 122, 112, 0.18);
+  color: #b4473e;
+}
+:root[data-theme="dark"] .app .skin-del:hover {
+  background: rgba(235, 130, 120, 0.2);
+  color: #f4aca2;
+}
+.sync-error-box {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(235, 116, 102, 0.14);
+  border: 1px solid rgba(212, 88, 76, 0.38);
+  color: #8f2d24;
+  font-size: 12px;
+  line-height: 1.45;
+}
+:root[data-theme="dark"] .sync-error-box {
+  background: rgba(235, 116, 102, 0.18);
+  border-color: rgba(244, 152, 142, 0.4);
+  color: #ffd1cb;
+}
 
 /* =========================================================
    HEALTH BENTO WORKSPACE (Exact match to Screenshot 1)

@@ -1,5 +1,7 @@
 import {
+  browserLocalPersistence,
   onAuthStateChanged,
+  setPersistence,
   signInWithPopup,
   signOut,
   type User,
@@ -196,12 +198,44 @@ export function initCloudSync(): void {
   let lastSyncedSig = '';
   let syncReady = false;
 
+  // Ensure Google Sign-In stays persisted across reloads and mobile home-screen launches
+  void setPersistence(auth, browserLocalPersistence).catch(() => undefined);
+
   const setStatus = (state: 'local' | 'connecting' | 'syncing' | 'synced' | 'error', label: string) => {
-    if (syncBtn) syncBtn.dataset.state = state;
+    if (syncBtn) {
+      syncBtn.dataset.state = state;
+      syncBtn.disabled = state === 'connecting';
+      syncBtn.title = state === 'error' ? 'Sign-in or sync needs attention. Tap to view details.' : label;
+      syncBtn.setAttribute('aria-label', label);
+    }
     if (syncLabel) syncLabel.textContent = label;
     const sheetSyncLabel = document.getElementById('m-sync-label');
     if (sheetSyncLabel) sheetSyncLabel.textContent = label;
   };
+
+  function explainAuthError(error: unknown): string {
+    const code = typeof (error as { code?: unknown })?.code === 'string'
+      ? (error as { code: string }).code
+      : '';
+    const msg = error instanceof Error ? error.message : String(error);
+    if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+      return 'Your browser blocked the Google sign-in pop-up. Please allow pop-ups for this site and tap Sign in with Google again.';
+    }
+    if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
+      const host = window.location.hostname;
+      return `This domain (${host}) is not yet added under Firebase Console → Authentication → Settings → Authorized domains. Add it there, then try signing in again.`;
+    }
+    if (code === 'auth/operation-not-allowed' || msg.includes('operation-not-allowed')) {
+      return 'Google Sign-In is currently disabled in Firebase Console. Enable Google under Authentication → Sign-in method.';
+    }
+    if (code === 'auth/network-request-failed' || msg.includes('network-request-failed')) {
+      return 'Network issue while contacting Google Sign-In. Check your connection and try again.';
+    }
+    if (code === 'auth/cancelled-popup-request' || msg.includes('cancelled-popup-request')) {
+      return 'A previous sign-in window was still opening. Please try again.';
+    }
+    return `Google sign-in could not complete (${code || 'error'}). Please allow pop-ups and try again.`;
+  }
 
   const firstName = (user: User) => {
     const raw = user.displayName || user.email?.split('@')[0] || 'Account';
@@ -385,6 +419,7 @@ export function initCloudSync(): void {
           <div><strong>Phone + desktop sync</strong> — sign in with the same Google account on both.</div>
           <div><strong>Install as mobile app</strong> — tap Install App below (or Chrome → Add to Home Screen).</div>
         </div>
+        <div class="sync-error-box" id="sync-error-box" hidden></div>
         <div class="sync-choice-actions">
           <button type="button" class="primary-btn" id="sync-google-go">Sign in with Google</button>
           <button type="button" class="secondary-btn" id="sync-trigger-install" hidden>Install mobile app</button>
@@ -392,9 +427,9 @@ export function initCloudSync(): void {
       `);
       dialog.showModal();
       dialog.querySelector('#sync-close-x')?.addEventListener('click', () => dialog.close());
-      dialog.querySelector('#sync-google-go')?.addEventListener('click', async () => {
-        dialog.close();
-        await handleSignIn();
+      dialog.querySelector('#sync-google-go')?.addEventListener('click', () => {
+        // Call signInWithPopup synchronously inside the click gesture so browsers allow the popup
+        void handleSignIn();
       });
       // Wire install button if PWA install helper exposes it
       const installBtn = dialog.querySelector('#sync-trigger-install') as HTMLButtonElement | null;
@@ -440,21 +475,46 @@ export function initCloudSync(): void {
   }
 
   async function handleSignIn(): Promise<void> {
+    const errorBox = dialog.querySelector('#sync-error-box') as HTMLElement | null;
+    const goBtn = dialog.querySelector('#sync-google-go') as HTMLButtonElement | null;
+    if (errorBox) {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+    }
+    if (goBtn) {
+      goBtn.disabled = true;
+      goBtn.textContent = 'Opening Google…';
+    }
     setStatus('connecting', 'Signing in…');
+
     try {
       await signInWithPopup(auth, googleProvider);
+      if (dialog.open) dialog.close();
     } catch (error) {
+      const code = typeof (error as { code?: unknown })?.code === 'string'
+        ? (error as { code: string }).code
+        : '';
       const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes('popup-closed-by-user')) {
-        setStatus('local', 'Local mode');
+      if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
+        setStatus('local', 'Sign in to sync');
+        if (goBtn) {
+          goBtn.disabled = false;
+          goBtn.textContent = 'Sign in with Google';
+        }
         return;
       }
-      setStatus('error', 'Sign-in failed');
-      showToast(
-        msg.includes('popup-blocked')
-          ? 'Please allow pop-ups in your browser to sign in with Google.'
-          : 'Google sign-in could not complete. Please try again.',
-      );
+      const friendly = explainAuthError(error);
+      console.error('Google Sign-In failed:', code, msg);
+      setStatus('error', 'Try sign in');
+      if (errorBox) {
+        errorBox.textContent = friendly;
+        errorBox.hidden = false;
+      }
+      if (goBtn) {
+        goBtn.disabled = false;
+        goBtn.textContent = 'Try again with Google';
+      }
+      showToast(friendly);
     }
   }
 
