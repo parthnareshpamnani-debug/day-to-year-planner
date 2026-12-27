@@ -10,7 +10,7 @@ on:
       app_url:
         description: "Published HTTPS URL of your Day to Year planner"
         required: true
-        default: "https://ais-pre-n3sykwstrk6jl7q5y6qqi5-718573644888.asia-east1.run.app"
+        default: "https://day-to-year-planner-iarccx.v2.appdeploy.ai/"
 
 jobs:
   build-apk:
@@ -27,6 +27,12 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android build packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
@@ -38,7 +44,7 @@ jobs:
 
       - name: Configure Bubblewrap SDK paths & signing key
         env:
-          APP_URL: ${{ inputs.app_url }}
+          APP_URL: ${{ inputs.app_url || 'https://day-to-year-planner-iarccx.v2.appdeploy.ai/' }}
         run: |
           mkdir -p "$HOME/.bubblewrap"
           node -e "
@@ -52,7 +58,7 @@ jobs:
                 androidSdkPath: process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT
               }, null, 2)
             );
-            const url = process.env.APP_URL.replace(/\/+$/, '');
+            const url = process.env.APP_URL.replace(/\\/+$/, '');
             const m = JSON.parse(fs.readFileSync('twa-manifest.json', 'utf8'));
             m.host = new URL(url).host;
             m.iconUrl = url + '/resources/icon-512.png';
