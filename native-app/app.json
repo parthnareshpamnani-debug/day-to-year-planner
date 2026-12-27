@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Day to Year",
+    "slug": "day-to-year",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.daytoyear.planner",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#F1EDFF"
+      }
+    },
+    "splash": {
+      "backgroundColor": "#F7F5FC"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ]
+  }
+}
