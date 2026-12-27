@@ -33,6 +33,11 @@ jobs:
       - name: Install Android build packages
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+          mkdir -p "$RUNNER_TEMP/bubblewrap-android-sdk/bin"
+          for part in build-tools platforms platform-tools; do
+            ln -s "$ANDROID_HOME/$part" "$RUNNER_TEMP/bubblewrap-android-sdk/$part"
+          done
+          echo "BUBBLEWRAP_ANDROID_SDK=$RUNNER_TEMP/bubblewrap-android-sdk" >> "$GITHUB_ENV"
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
@@ -55,7 +60,7 @@ jobs:
               path.join(os.homedir(), '.bubblewrap', 'config.json'),
               JSON.stringify({
                 jdkPath: process.env.JAVA_HOME,
-                androidSdkPath: process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT
+                androidSdkPath: process.env.BUBBLEWRAP_ANDROID_SDK || process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT
               }, null, 2)
             );
             const url = process.env.APP_URL.replace(/\\/+$/, '');
