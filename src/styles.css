@@ -3689,4 +3689,61 @@ body.wk-is-resizing * {
   }
 }
 
+/* =========================================================
+   PLANNER COLUMN OVERFLOW CONTAINMENT & FULL-WIDTH YEAR VIEW
+   ========================================================= */
+.app .layout > .column,
+#planner-column,
+#planner-content,
+#wellness {
+  min-width: 0;
+  max-width: 100%;
+}
+.app .section-card,
+.app .week-card,
+.year-extras,
+.year-extras > .section-card {
+  min-width: 0;
+  max-width: 100%;
+}
+.app .section-card {
+  overflow: hidden;
+}
+.app .year-view {
+  min-width: 0;
+  max-width: 100%;
+}
+.app .month-tile {
+  min-width: 0;
+}
+.app .consistency-heat {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.app .mood-months-grid {
+  min-width: 0;
+  max-width: 100%;
+}
+#planner-page[data-view="year"] .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+#planner-page[data-view="year"] #wellness {
+  display: none;
+}
+#planner-page[data-view="year"] .consistency-heat {
+  grid-auto-columns: minmax(11px, 1fr);
+}
+#planner-page[data-view="month"] .layout {
+  grid-template-columns: minmax(0, 1.48fr) minmax(260px, 0.78fr);
+}
+@media (max-width: 980px) {
+  #planner-page[data-view="month"] .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
 
