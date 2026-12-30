@@ -75,7 +75,7 @@
         },
         "lifeData": {
           "type": "object",
-          "description": "Habits, habit checks, focus session count, roadmaps, and routine templates."
+          "description": "Habits, habit checks, goals, focus session count, roadmaps, and routine templates."
         },
         "extras": {
           "type": "object",

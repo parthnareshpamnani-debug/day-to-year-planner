@@ -7,13 +7,21 @@ import { initMobileNav } from './mobile-nav';
 import { initPwaInstall } from './pwa-install';
 import { initCloudSync } from './cloud-sync';
 import { mountWeekGrid, formatShortTime12, parseMinutes } from './week-grid';
+import { mountJournalWorkspace } from './journal-view';
+import { mountGoalsWorkspace, normalizeGoalItem } from './goals-view';
 
 (window as unknown as Record<string, unknown>).__dtyWeekGrid = {
   mountWeekGrid,
   formatShortTime12,
   parseMinutes,
 };
+(window as unknown as Record<string, unknown>).__dtyFeatures = {
+  mountJournalWorkspace,
+  mountGoalsWorkspace,
+  normalizeGoalItem,
+};
 window.dispatchEvent(new Event('dty:weekgrid-ready'));
+window.dispatchEvent(new Event('dty:features-ready'));
 
 const root = document.documentElement.style;
 root.setProperty('--bg-light-art', `url("${lightBackdrop}")`);

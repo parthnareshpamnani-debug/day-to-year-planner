@@ -15,6 +15,7 @@ const ALL_SECTIONS: NavItemDef[] = [
   { icon: '↗', label: 'Movement', kind: 'workspace', target: 'movement' },
   { icon: '⌘', label: 'Study tree', kind: 'workspace', target: 'study' },
   { icon: '☷', label: 'To-do list', kind: 'workspace', target: 'todo', badgeId: 'm-todo-badge' },
+  { icon: '⌑', label: 'Journal', kind: 'workspace', target: 'journal' },
   { icon: '✧', label: 'Life overview', kind: 'workspace', target: 'life' },
   { icon: '₹', label: 'Finances', kind: 'workspace', target: 'money' },
   { icon: '✎', label: 'Notes & board', kind: 'workspace', target: 'notes' },

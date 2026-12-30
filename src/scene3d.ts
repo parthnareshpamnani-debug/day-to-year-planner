@@ -88,6 +88,7 @@ const WORKSPACE_CAM: Record<string, [number, number, number]> = {
   movement: [2.8, 1.9, 20.5],
   study: [0.6, 3.8, 20],
   todo: [-1.5, 2.1, 22.5],
+  journal: [0.9, 2.7, 21.8],
   life: [1.8, 3.1, 21.5],
   money: [-2.0, 1.8, 21.5],
   notes: [2.2, 2.6, 22],
